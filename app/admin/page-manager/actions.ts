@@ -88,6 +88,11 @@ export async function savePageContent(formData: FormData) {
       where: { id: "home-settings" },
       select: { featuredSectionTrekIds: true },
     });
+    // FeaturedTrekSelector submits its selections via a hidden
+    // `featuredSectionTrekIds` form field. Fall back to the existing value
+    // only when the field is absent (e.g. no selector rendered).
+    const featuredSectionTrekIdsRaw = formData.get("featuredSectionTrekIds") as string | null;
+    const featuredSectionTrekIds = featuredSectionTrekIdsRaw || existing?.featuredSectionTrekIds || "[]";
     const homeUpdate: any = {
       heroTitle: formData.get("home_hero_title") as string,
       heroTitleHighlight: formData.get("home_hero_title_highlight") as string,
@@ -97,7 +102,7 @@ export async function savePageContent(formData: FormData) {
       heroPrimaryCtaHref: (formData.get("home_hero_primary_cta_href") as string) || "/search",
       heroSecondaryCtaLabel: (formData.get("home_hero_secondary_cta_label") as string) || "View field notes",
       heroSecondaryCtaHref: (formData.get("home_hero_secondary_cta_href") as string) || "/blog",
-      featuredSectionTrekIds: existing?.featuredSectionTrekIds ?? "[]",
+      featuredSectionTrekIds,
       featuredTreksHeading: homeSectionsParsed.featuredTreksHeading,
       featuredTreksDescription: homeSectionsParsed.featuredTreksDescription,
       topRatedTreksHeading: homeSectionsParsed.topRatedTreksHeading,
